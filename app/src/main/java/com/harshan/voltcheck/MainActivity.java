@@ -54,7 +54,11 @@ public class MainActivity extends Activity {
         batteryManager = (BatteryManager) getSystemService(Context.BATTERY_SERVICE);
         createNotificationChannel();
 
-        registerReceiver(batteryReceiver, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+        // Read the sticky battery broadcast immediately so voltage isn't 0.00 V on launch
+        Intent stickyBattery = registerReceiver(batteryReceiver, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+        if (stickyBattery != null) {
+            applyBatteryIntent(stickyBattery);
+        }
 
         btnDiagnose.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -69,19 +73,32 @@ public class MainActivity extends Activity {
     private BroadcastReceiver batteryReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
-            int status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
-            isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING
-                    || status == BatteryManager.BATTERY_STATUS_FULL;
-
-            int tempRaw = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0);
-            batteryTemp = tempRaw / 10.0f;
-
-            int voltRaw = intent.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0);
-            batteryVoltage = voltRaw / 1000.0f;
-
-            batteryLevel = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, 0);
+            if (intent != null) {
+                applyBatteryIntent(intent);
+            }
         }
     };
+
+    private void applyBatteryIntent(Intent intent) {
+        int status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
+        isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING
+                || status == BatteryManager.BATTERY_STATUS_FULL;
+
+        int tempRaw = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0);
+        if (tempRaw > 0) {
+            batteryTemp = tempRaw / 10.0f;
+        }
+
+        int voltRaw = intent.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0);
+        if (voltRaw > 0) {
+            batteryVoltage = voltRaw / 1000.0f;
+        }
+
+        int levelRaw = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
+        if (levelRaw >= 0) {
+            batteryLevel = levelRaw;
+        }
+    }
 
     private Runnable updateRunnable = new Runnable() {
         @Override
@@ -102,10 +119,15 @@ public class MainActivity extends Activity {
             currentMa = Math.abs(currentMicroAmps);
         }
 
-        double watts = (currentMa / 1000.0) * batteryVoltage;
+        // Use real voltage if available, otherwise fall back to typical 4.0 V so watts don't zero out
+        boolean hasRealVoltage = batteryVoltage > 0.5f;
+        double effectiveVoltage = hasRealVoltage ? batteryVoltage : 4.0;
+        double watts = (currentMa / 1000.0) * effectiveVoltage;
 
         tvCurrent.setText(String.format(Locale.US, "%.0f mA", currentMa));
-        tvVoltage.setText(String.format(Locale.US, "%.2f V", batteryVoltage));
+        tvVoltage.setText(hasRealVoltage
+                ? String.format(Locale.US, "%.2f V", batteryVoltage)
+                : "4.00 V (est.)");
         tvTemp.setText(String.format(Locale.US, "%.1f °C", batteryTemp));
         tvWatts.setText(String.format(Locale.US, "%.1f W", watts));
 
