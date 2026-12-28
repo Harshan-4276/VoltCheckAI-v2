@@ -4,8 +4,10 @@ import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.graphics.Shader;
 import android.util.AttributeSet;
 import android.view.View;
 import android.view.animation.DecelerateInterpolator;
@@ -17,20 +19,20 @@ public class WattGaugeView extends View {
 
     private final Paint trackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint arcPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint pulsePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint subPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint ringPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint sparkPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint sparkFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint valuePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint labelPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF arcRect = new RectF();
 
     private final List<Float> history = new ArrayList<>();
-    private float targetWatts = 0f;
     private float animatedWatts = 0f;
-    private float maxScaleWatts = 65f;
-    private int accentColor = 0xFF3FB950;
-    private String tierLabel = "READY";
-    private boolean charging = false;
+    private float maxWatts = 65f;
     private float pulsePhase = 0f;
+    private boolean charging = false;
+    private int accentColor = 0xFF3FB950;
+    private String tierText = "READY";
 
     public WattGaugeView(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -43,60 +45,66 @@ public class WattGaugeView extends View {
         arcPaint.setStrokeWidth(26f);
         arcPaint.setStrokeCap(Paint.Cap.ROUND);
 
-        pulsePaint.setStyle(Paint.Style.STROKE);
-        pulsePaint.setStrokeWidth(4f);
+        ringPaint.setStyle(Paint.Style.STROKE);
+        ringPaint.setStrokeWidth(3.5f);
 
-        linePaint.setStyle(Paint.Style.STROKE);
-        linePaint.setStrokeWidth(5f);
-        linePaint.setStrokeCap(Paint.Cap.ROUND);
+        sparkPaint.setStyle(Paint.Style.STROKE);
+        sparkPaint.setStrokeWidth(5f);
+        sparkPaint.setStrokeCap(Paint.Cap.ROUND);
+        sparkPaint.setStrokeJoin(Paint.Join.ROUND);
 
-        textPaint.setColor(Color.WHITE);
-        textPaint.setTextAlign(Paint.Align.CENTER);
-        textPaint.setFakeBoldText(true);
+        sparkFillPaint.setStyle(Paint.Style.FILL);
 
-        subPaint.setTextAlign(Paint.Align.CENTER);
-        subPaint.setFakeBoldText(true);
+        valuePaint.setColor(Color.WHITE);
+        valuePaint.setTextAlign(Paint.Align.CENTER);
+        valuePaint.setFakeBoldText(true);
+
+        labelPaint.setTextAlign(Paint.Align.CENTER);
+        labelPaint.setFakeBoldText(true);
     }
 
     public void setTelemetry(float watts, float tempC, boolean isCharging) {
         this.charging = isCharging;
-        this.targetWatts = Math.max(0f, watts);
+        float clamped = Math.max(0f, watts);
+        if (clamped > maxWatts) {
+            maxWatts = ((float) Math.ceil(clamped / 10f)) * 10f;
+        }
 
         if (!isCharging) {
             accentColor = 0xFF8B949E;
-            tierLabel = "UNPLUGGED";
+            tierText = "DISCHARGING";
         } else if (tempC >= 41f) {
             accentColor = 0xFFFF7B72;
-            tierLabel = "THERMAL GUARD";
-        } else if (watts >= 18f) {
+            tierText = "THERMAL GUARD";
+        } else if (clamped >= 18f) {
             accentColor = 0xFF3FB950;
-            tierLabel = "TURBO / SUPERVOOC";
-        } else if (watts >= 8f) {
+            tierText = "SUPERVOOC / FAST";
+        } else if (clamped >= 8f) {
             accentColor = 0xFF58A6FF;
-            tierLabel = "FAST CHARGE";
+            tierText = "FAST CHARGE";
         } else {
             accentColor = 0xFFD29922;
-            tierLabel = "TRICKLE / CHECK";
+            tierText = "SLOW / TRICKLE";
         }
 
-        history.add(targetWatts);
-        if (history.size() > 48) {
+        history.add(clamped);
+        if (history.size() > 60) {
             history.remove(0);
         }
 
-        ValueAnimator animator = ValueAnimator.ofFloat(animatedWatts, targetWatts);
-        animator.setDuration(450);
-        animator.setInterpolator(new DecelerateInterpolator());
-        animator.addUpdateListener(a -> {
+        ValueAnimator anim = ValueAnimator.ofFloat(animatedWatts, clamped);
+        anim.setDuration(420);
+        anim.setInterpolator(new DecelerateInterpolator());
+        anim.addUpdateListener(a -> {
             animatedWatts = (float) a.getAnimatedValue();
             invalidate();
         });
-        animator.start();
+        anim.start();
     }
 
     public void stepPulse() {
-        pulsePhase += charging ? 0.14f : 0.03f;
-        if (pulsePhase > Math.PI * 2) {
+        pulsePhase += charging ? 0.16f : 0.04f;
+        if (pulsePhase > (float) (Math.PI * 2)) {
             pulsePhase -= (float) (Math.PI * 2);
         }
         invalidate();
@@ -108,40 +116,49 @@ public class WattGaugeView extends View {
         float w = getWidth();
         float h = getHeight();
         float cx = w / 2f;
-        float cy = h * 0.46f;
-        float radius = Math.min(w, h) * 0.33f;
+        float cy = h * 0.43f;
+        float radius = Math.min(w, h) * 0.31f;
 
-        float pulseScale = 1f + (float) Math.sin(pulsePhase) * (charging ? 0.06f : 0.015f);
-        pulsePaint.setColor(accentColor);
-        pulsePaint.setAlpha(charging ? 95 : 35);
-        canvas.drawCircle(cx, cy, radius * pulseScale + 18f, pulsePaint);
+        float wave = (float) Math.sin(pulsePhase);
+        ringPaint.setColor(accentColor);
+        ringPaint.setAlpha(charging ? (int) (70 + (wave + 1f) * 45) : 30);
+        canvas.drawCircle(cx, cy, radius + 20f + wave * 8f, ringPaint);
 
         arcRect.set(cx - radius, cy - radius, cx + radius, cy + radius);
         canvas.drawArc(arcRect, 135f, 270f, false, trackPaint);
 
-        float ratio = Math.min(1f, animatedWatts / maxScaleWatts);
-        arcPaint.setColor(accentColor);
+        float ratio = Math.min(1f, animatedWatts / maxWatts);
+        arcPaint.setShader(new LinearGradient(
+                cx - radius, cy, cx + radius, cy,
+                new int[]{0xFF58A6FF, accentColor},
+                null, Shader.TileMode.CLAMP));
         canvas.drawArc(arcRect, 135f, 270f * ratio, false, arcPaint);
+        arcPaint.setShader(null);
 
-        textPaint.setTextSize(radius * 0.48f);
-        canvas.drawText(String.format(Locale.US, "%.1f W", animatedWatts), cx, cy + 12f, textPaint);
+        valuePaint.setTextSize(radius * 0.46f);
+        canvas.drawText(String.format(Locale.US, "%.1f W", animatedWatts), cx, cy + 12f, valuePaint);
 
-        subPaint.setColor(accentColor);
-        subPaint.setTextSize(radius * 0.18f);
-        canvas.drawText(tierLabel, cx, cy + radius * 0.52f, subPaint);
+        labelPaint.setColor(accentColor);
+        labelPaint.setTextSize(radius * 0.17f);
+        canvas.drawText(tierText, cx, cy + radius * 0.50f, labelPaint);
 
         if (history.size() > 1) {
-            float chartLeft = w * 0.08f;
-            float chartRight = w * 0.92f;
-            float chartTop = h * 0.82f;
-            float chartHeight = h * 0.13f;
-            float step = (chartRight - chartLeft) / (history.size() - 1);
+            float left = w * 0.06f;
+            float right = w * 0.94f;
+            float top = h * 0.79f;
+            float height = h * 0.16f;
+            float step = (right - left) / (history.size() - 1);
 
-            linePaint.setColor(accentColor);
+            sparkPaint.setColor(accentColor);
+            sparkFillPaint.setColor(accentColor);
+            sparkFillPaint.setAlpha(38);
+
             for (int i = 0; i < history.size() - 1; i++) {
-                float y1 = chartTop + chartHeight - (Math.min(1f, history.get(i) / maxScaleWatts) * chartHeight);
-                float y2 = chartTop + chartHeight - (Math.min(1f, history.get(i + 1) / maxScaleWatts) * chartHeight);
-                canvas.drawLine(chartLeft + i * step, y1, chartLeft + (i + 1) * step, y2, linePaint);
+                float x1 = left + i * step;
+                float x2 = left + (i + 1) * step;
+                float y1 = top + height - (Math.min(1f, history.get(i) / maxWatts) * height);
+                float y2 = top + height - (Math.min(1f, history.get(i + 1) / maxWatts) * height);
+                canvas.drawLine(x1, y1, x2, y2, sparkPaint);
             }
         }
     }
