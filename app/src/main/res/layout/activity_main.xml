@@ -9,205 +9,285 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="18dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="VoltCheck AI"
+            android:text="VoltCheck AI Studio"
             android:textColor="#58A6FF"
-            android:textSize="26sp"
+            android:textSize="25sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tvStatus"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Waiting for charger..."
+            android:layout_marginTop="2dp"
+            android:text="Initializing..."
             android:textColor="#8B949E"
-            android:textSize="14sp" />
+            android:textSize="13sp" />
 
+        <!-- Tab Bar -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:background="#161B22"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="24dp">
-
-            <TextView
-                android:id="@+id/tvWatts"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="0.0 W"
-                android:textColor="#3FB950"
-                android:textSize="54sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvTier"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="DISCHARGING"
-                android:textColor="#D29922"
-                android:textSize="14sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="14dp"
             android:orientation="horizontal">
 
-            <LinearLayout
+            <Button
+                android:id="@+id/tabLive"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
+                android:layout_height="42dp"
+                android:layout_marginEnd="4dp"
                 android:layout_weight="1"
-                android:background="#161B22"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:padding="16dp">
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="CURRENT"
-                    android:textColor="#8B949E"
-                    android:textSize="11sp" />
+                android:backgroundTint="#1F6FEB"
+                android:text="Live"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/tabTest"
+                android:layout_width="0dp"
+                android:layout_height="42dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:backgroundTint="#21262D"
+                android:text="Test"
+                android:textColor="#C9D1D9"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/tabProfiles"
+                android:layout_width="0dp"
+                android:layout_height="42dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:backgroundTint="#21262D"
+                android:text="Profiles"
+                android:textColor="#C9D1D9"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/tabAlerts"
+                android:layout_width="0dp"
+                android:layout_height="42dp"
+                android:layout_weight="1"
+                android:backgroundTint="#21262D"
+                android:text="Alerts"
+                android:textColor="#C9D1D9"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- LIVE PANEL -->
+        <LinearLayout
+            android:id="@+id/panelLive"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:orientation="vertical">
+
+            <com.harshan.voltcheck.WattGaugeView
+                android:id="@+id/wattGauge"
+                android:layout_width="match_parent"
+                android:layout_height="295dp"
+                android:background="#161B22" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal">
+
                 <TextView
                     android:id="@+id/tvCurrent"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="#161B22"
+                    android:gravity="center"
+                    android:padding="14dp"
                     android:text="0 mA"
                     android:textColor="#FFFFFF"
-                    android:textSize="18sp"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
-            </LinearLayout>
 
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_weight="1"
-                android:background="#161B22"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:padding="16dp">
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="VOLTAGE"
-                    android:textColor="#8B949E"
-                    android:textSize="11sp" />
                 <TextView
                     android:id="@+id/tvVoltage"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="0.00 V"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:background="#161B22"
+                    android:gravity="center"
+                    android:padding="14dp"
+                    android:text="4.00 V (est.)"
                     android:textColor="#FFFFFF"
-                    android:textSize="18sp"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
             </LinearLayout>
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:orientation="horizontal">
 
             <LinearLayout
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
-                android:layout_weight="1"
-                android:background="#161B22"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:padding="16dp">
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="TEMP"
-                    android:textColor="#8B949E"
-                    android:textSize="11sp" />
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
                 <TextView
                     android:id="@+id/tvTemp"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="#161B22"
+                    android:gravity="center"
+                    android:padding="14dp"
                     android:text="0.0 °C"
                     android:textColor="#FFFFFF"
-                    android:textSize="18sp"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
-            </LinearLayout>
 
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_weight="1"
-                android:background="#161B22"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:padding="16dp">
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="EST. TO 100%"
-                    android:textColor="#8B949E"
-                    android:textSize="11sp" />
                 <TextView
                     android:id="@+id/tvEta"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:background="#161B22"
+                    android:gravity="center"
+                    android:padding="14dp"
                     android:text="--"
                     android:textColor="#58A6FF"
-                    android:textSize="18sp"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>
 
+        <!-- TEST PANEL -->
         <LinearLayout
+            android:id="@+id/panelTest"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="14dp"
             android:background="#161B22"
             android:orientation="vertical"
-            android:padding="18dp">
+            android:padding="18dp"
+            android:visibility="gone">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="BOTTLENECK DIAGNOSIS (CABLE vs ADAPTER)"
+                android:text="BOTTLENECK &amp; CABLE DIAGNOSTIC"
                 android:textColor="#58A6FF"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tvDiagnosis"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="Plug in your charger and tap Run Test to isolate whether your cable, adapter, or phone temperature is slowing down charging."
+                android:lineSpacingExtra="4dp"
+                android:text="Tap Run 10s Test while plugged in. Also try flipping USB-C 180° between runs to isolate worn pins."
                 android:textColor="#C9D1D9"
-                android:textSize="14sp"
-                android:lineSpacingExtra="4dp" />
+                android:textSize="14sp" />
 
             <Button
                 android:id="@+id/btnDiagnose"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="14dp"
                 android:backgroundTint="#238636"
                 android:text="Run 10s Cable / Adapter Test"
+                android:textColor="#FFFFFF" />
+        </LinearLayout>
+
+        <!-- PROFILES PANEL -->
+        <LinearLayout
+            android:id="@+id/panelProfiles"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="#161B22"
+            android:orientation="vertical"
+            android:padding="18dp"
+            android:visibility="gone">
+
+            <EditText
+                android:id="@+id/etProfileName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="#0D1117"
+                android:hint="Charger label (e.g. Desk Brick)"
+                android:padding="12dp"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#8B949E" />
+
+            <Button
+                android:id="@+id/btnSaveProfile"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:backgroundTint="#1F6FEB"
+                android:text="Save Current Baseline"
+                android:textColor="#FFFFFF" />
+
+            <TextView
+                android:id="@+id/tvProfilesList"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:lineSpacingExtra="5dp"
+                android:text="No saved charger profiles yet."
+                android:textColor="#C9D1D9"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- ALERTS PANEL -->
+        <LinearLayout
+            android:id="@+id/panelAlerts"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="#161B22"
+            android:orientation="vertical"
+            android:padding="18dp"
+            android:visibility="gone">
+
+            <Switch
+                android:id="@+id/swHeatAlert"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="Heat Warning (41°C+)"
+                android:textColor="#FFFFFF" />
+
+            <Switch
+                android:id="@+id/swSlowAlert"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:checked="true"
+                android:text="Slow Charge Alert (&lt; 8 W)"
+                android:textColor="#FFFFFF" />
+
+            <Switch
+                android:id="@+id/swTargetAlert"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:checked="true"
+                android:text="80% Health Target Notification"
+                android:textColor="#FFFFFF" />
+
+            <Switch
+                android:id="@+id/swVibrate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:checked="true"
+                android:text="Vibrate on Alert"
                 android:textColor="#FFFFFF" />
         </LinearLayout>
 
